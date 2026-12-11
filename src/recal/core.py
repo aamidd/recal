@@ -2,7 +2,7 @@ import calendar
 from datetime import date
 
 
-def render_month(year: int | None = None, month: Optional[int] = None) -> str:
+def render_month(year: int | None = None, month: int | None = None) -> str:
     today = date.today()
     target_year = year or today.year
     target_month = month or today.month
