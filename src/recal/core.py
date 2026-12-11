@@ -3,6 +3,9 @@ from datetime import date
 
 
 def render_month(year: int | None = None, month: int | None = None, highlight: bool = True) -> str:
+    if not month and year:
+        return calendar.TextCalendar(firstweekday=5).formatyear(year).rstrip()
+
     today = date.today()
     target_year = year or today.year
     target_month = month or today.month
