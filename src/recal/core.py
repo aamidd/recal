@@ -14,9 +14,6 @@ def _highlight_day(text: str, day: int) -> str:
         return "\n".join(lines)
 
 def render_month(year: int | None = None, month: int | None = None, highlight: bool = True) -> str:
-    if not month and year:
-        return calendar.TextCalendar(firstweekday=5).formatyear(year).rstrip()
-
     today = date.today()
     target_year = year or today.year
     target_month = month or today.month
@@ -25,3 +22,7 @@ def render_month(year: int | None = None, month: int | None = None, highlight: b
     if highlight and target_year == today.year and target_month == today.month:
         text = _highlight_day(text, today.day)
     return text
+
+def render_year(year: int) -> str:
+    cal = calendar.TextCalendar(firstweekday=5)
+    return cal.formatyear(year).rstrip()

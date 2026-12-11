@@ -1,5 +1,5 @@
 import argparse
-from recal.core import render_month
+from recal.core import render_month, render_year
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -23,7 +23,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    print(render_month(year=args.year, month=args.month, highlight=args.highlight))
+    if args.year is not None and args.month is None:
+        output = render_year(args.year)
+    else:
+        output = render_month(year=args.year, month=args.month, highlight=args.highlight)
+    print(output)
     return 0
 
 
