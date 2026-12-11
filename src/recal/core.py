@@ -2,13 +2,13 @@ import calendar
 from datetime import date
 
 
-def render_month(year: int | None = None, month: int | None = None) -> str:
+def render_month(year: int | None = None, month: int | None = None, highlight: bool = True) -> str:
     today = date.today()
     target_year = year or today.year
     target_month = month or today.month
-    cal = calendar.TextCalendar(firstweekday=6).formatmonth(target_year, target_month).rstrip()
+    cal = calendar.TextCalendar(firstweekday=5).formatmonth(target_year, target_month).rstrip()
 
-    if target_year == today.year and target_month == today.month:
+    if highlight and target_year == today.year and target_month == today.month:
         day_str = str(today.day)
 
         highlighted = f"\033[7m{day_str}\033[27m"

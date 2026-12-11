@@ -16,13 +16,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     cal_parser.add_argument("-m", "--month", type=int, help="month (1-12)")
     cal_parser.add_argument("-y", "--year", type=int, help="year (e.g. 2026)")
+    cal_parser.add_argument("-H", "--no-highlight", dest="highlight", action="store_false", default=True, help="Turns off highlighting of today")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    print(render_month(year=args.year, month=args.month))
+    print(render_month(year=args.year, month=args.month, highlight=args.highlight))
     return 0
 
 
