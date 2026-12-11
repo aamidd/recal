@@ -8,7 +8,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="recal - display a calendar and manage events in the terminal",
     )
 
-    subparsers = parser.add_subparsers(dest="command")
+    subparsers = parser.add_subparsers(dest="command", required=True)
 
     cal_parser = subparsers.add_parser(
         "cal",
