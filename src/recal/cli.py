@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for event in events:
             time_col = event.get("time") or "--:--"
-            line = f"{event['date']}  {time_col}  [{event['id']}]  {event['title']}"
+            line = f"{event['date']}  [{event['id']}]  {time_col}  {event['title']}"
             if event.get("notes"):
                 line += f" - {event['notes']}"
 
