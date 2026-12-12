@@ -5,6 +5,14 @@ from recal.storage import load_events, save_events
 import secrets
 from pathlib import Path
 
+def _resolve_event_id(events: list[dict], prefix: str) -> str:
+    matches = [event["id"] for event in events if event["id"].startswith(prefix)]
+
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        raise KeyError(f"No event found matching ID '{prefix}'")
+    raise ValueError(f"Ambigous ID '{prefix}'; matches: {', '.join(matches)}")
 
 def _highlight_day(text: str, day: int) -> str:
     day_str = str(day)
@@ -92,13 +100,12 @@ def remove_event(event_id: str, path: Path | None = None) -> dict:
 
     store = load_events(path=path)
     events = store.setdefault("events", [])
+    matched_id = _resolve_event_id(events, clean_id)
 
-    deleted = [item for item in events if item.get("id") != clean_id]
-    if len(deleted) == len(events):
-        raise KeyError(f"No event found with ID '{clean_id}'.")
+    remaining = [item for item in events if item.get("id") != matched_id]
 
-    removed = next(item for item in events if item.get("id") == clean_id)
-    store["events"] = deleted
+    removed = next(item for item in events if item.get("id") == matched_id)
+    store["events"] = remaining
     save_events(store, path=path)
     return removed
 
