@@ -7,35 +7,54 @@ from pathlib import Path
 
 
 def _highlight_day(text: str, day: int) -> str:
-        day_str = str(day)
-        highlighted = f"\033[7m{day_str}\033[27m"
-        lines = []
-        for index, line in enumerate(text.splitlines()):
-            if index >= 2:
-                line = re.sub(rf"(?<!\d){day_str}(?!\d)", highlighted, line)
-            lines.append(line)
-        return "\n".join(lines)
+    day_str = str(day)
+    highlighted = f"\033[7m{day_str}\033[27m"
+    lines = []
+    for index, line in enumerate(text.splitlines()):
+        if index >= 2:
+            line = re.sub(rf"(?<!\d){day_str}(?!\d)", highlighted, line)
+        lines.append(line)
+    return "\n".join(lines)
 
-def render_month(year: int | None = None, month: int | None = None, highlight: bool = True) -> str:
+
+def render_month(
+    year: int | None = None, month: int | None = None, highlight: bool = True
+) -> str:
     today = date.today()
     target_year = year or today.year
     target_month = month or today.month
-    text = calendar.TextCalendar(firstweekday=5).formatmonth(target_year, target_month).rstrip()
+    text = (
+        calendar.TextCalendar(firstweekday=5)
+        .formatmonth(target_year, target_month)
+        .rstrip()
+    )
 
     if highlight and target_year == today.year and target_month == today.month:
         text = _highlight_day(text, today.day)
     return text
 
+
 def render_year(year: int) -> str:
     cal = calendar.TextCalendar(firstweekday=5)
     return cal.formatyear(year).rstrip()
 
-def add_event(title: str, date_str: str | None = None, time_str: str | None = None, notes: str | None = None, path: Path | None = None) -> dict:
+
+def add_event(
+    title: str,
+    date_str: str | None = None,
+    time_str: str | None = None,
+    notes: str | None = None,
+    path: Path | None = None,
+) -> dict:
     clean_title = title.strip()
     if not clean_title:
         raise ValueError("Event title cannot be empty.")
 
-    target_date = (date.today().isoformat() if date_str is None else date.fromisoformat(date_str).isoformat())
+    target_date = (
+        date.today().isoformat()
+        if date_str is None
+        else date.fromisoformat(date_str).isoformat()
+    )
 
     clean_time: str | None = None
     if time_str is not None:
@@ -57,7 +76,7 @@ def add_event(title: str, date_str: str | None = None, time_str: str | None = No
         "title": clean_title,
         "date": target_date,
         "time": clean_time,
-        "notes": clean_notes
+        "notes": clean_notes,
     }
 
     events.append(event)
@@ -65,11 +84,12 @@ def add_event(title: str, date_str: str | None = None, time_str: str | None = No
     save_events(store, path=path)
     return event
 
+
 def remove_event(event_id: str, path: Path | None = None) -> dict:
     clean_id = event_id.strip()
     if not clean_id:
         raise ValueError("Event ID cannot be empty.")
-    
+
     store = load_events(path=path)
     events = store.setdefault("events", [])
 
