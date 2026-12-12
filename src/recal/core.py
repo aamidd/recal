@@ -101,3 +101,11 @@ def remove_event(event_id: str, path: Path | None = None) -> dict:
     store["events"] = deleted
     save_events(store, path=path)
     return removed
+
+
+def list_events(path: Path | None = None) -> list[dict]:
+    store = load_events(path=path)
+    events = store.get("events", [])
+    return sorted(
+        events, key=lambda item: (item.get("date", ""), item.get("time") or "")
+    )
