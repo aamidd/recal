@@ -64,3 +64,20 @@ def add_event(title: str, date_str: str | None = None, time_str: str | None = No
     events.sort(key=lambda item: (item.get("date", ""), item.get("time") or ""))
     save_events(store, path=path)
     return event
+
+def remove_event(event_id: str, path: Path | None = None) -> dict:
+    clean_id = event_id.strip()
+    if not clean_id:
+        raise ValueError("Event ID cannot be empty.")
+    
+    store = load_events(path=path)
+    events = store.setdefault("events", [])
+
+    deleted = [item for item in events if item.get("id") != clean_id]
+    if len(deleted) == len(events):
+        raise KeyError(f"No event found with ID '{clean_id}'.")
+
+    removed = next(item for item in events if item.get("id") == clean_id)
+    store["events"] = deleted
+    save_events(store, path=path)
+    return removed
