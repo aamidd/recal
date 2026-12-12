@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
         except KeyError as exc:
             parser.error(str(exc))
 
-        print(f"Removed [{event['id']}]")
+        print(f"Removed [{event['id']}] {event['title']}")
     elif args.command == "ls":
         events = list_events()
         if not events:
