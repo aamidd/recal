@@ -1,5 +1,6 @@
 import argparse
 from recal.core import render_month, render_year, add_event, remove_event, list_events
+from datetime import date
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -16,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="display a cal-like calendar",
     )
     cal_parser.add_argument("-m", "--month", type=int, help="month (1-12)")
-    cal_parser.add_argument("-y", "--year", type=int, help="year (e.g. 2026)")
+    cal_parser.add_argument("-y", "--year", type=int, nargs="?", const=True, default=None, help="year (e.g. 2026)")
     cal_parser.add_argument(
         "-H",
         "--no-highlight",
@@ -50,7 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "cal":
-        if args.year is not None and args.month is None:
+        if args.year is True:
+            output = render_year(date.today().year)
+        elif args.year is not None and args.month is None:
             output = render_year(args.year)
         else:
             output = render_month(
