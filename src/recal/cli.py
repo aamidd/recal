@@ -1,5 +1,5 @@
 import argparse
-from recal.core import render_month, render_year, add_event, remove_event, list_events
+from recal.core import render_month, render_year, add_event, remove_event, list_events, edit_event
 from datetime import date
 
 
@@ -42,6 +42,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     # ls
     ls_parser = subparsers.add_parser("ls", help="list the events in the agenda")
+
+    # edit
+    edit_parser = subparsers.add_parser("edit", help="edit an existing event")
+    edit_parser.add_argument("id", help="event ID or unique prefix")
+    edit_parser.add_argument("--title", help="new event title")
+    edit_parser.add_argument("-d", "--date", help="new event date (YYYY-MM-DD)")
+    edit_parser.add_argument("-t", "--time", help="new event time (HH:MM)")
+    edit_parser.add_argument("-n", "--notes", help="new notes")
+    edit_parser.add_argument("--clear-time", action="store_true", help="remove the scheduled time")
+    edit_parser.add_argument("--clear-notes", action="store_true", help="remove event notes")
 
     return parser
 
@@ -92,6 +102,21 @@ def main(argv: list[str] | None = None) -> int:
                 line += f" - {event['notes']}"
 
             print(line)
+    elif args.command == "edit":
+        try:
+            event = edit_event(
+                event_id=args.id,
+                title=args.title,
+                event_date=args.date,
+                event_time=args.time,
+                notes=args.notes,
+                clear_time=args.clear_time,
+                clear_notes=args.clear_notes
+            )
+        except (KeyError, ValueError)  as exc:
+            parser.error(str(exc))
+
+        print(f"Updated [{event['id']}] {event['title']}")
 
     return 0
 

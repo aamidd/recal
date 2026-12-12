@@ -5,8 +5,25 @@ from recal.storage import load_events, save_events
 import secrets
 from pathlib import Path
 
-def _resolve_event_id(events: list[dict], prefix: str) -> str:
-    matches = [event["id"] for event in events if event["id"].startswith(prefix)]
+
+def _validate_date(value: str) -> str:
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"Invalid date '{value}'; expected YYYY-MM-DD.") from exc
+    return parsed.isoformat()
+
+def _validate_time(value: str) -> str:
+    try:
+        parsed = time.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"Invalid time '{value}'; expected HH:MM.") from exc
+    if len(value) != 5 or value[2] != ":":
+        raise ValueError(f"Invalid time '{value}'; expected HH:MM.")
+    return parsed.strftime("%H:%M")
+
+def _resolve_event_id(events: list[dict], prefix: str) -> dict:
+    matches = [event for event in events if event["id"].startswith(prefix)]
 
     if len(matches) == 1:
         return matches[0]
@@ -100,7 +117,7 @@ def remove_event(event_id: str, path: Path | None = None) -> dict:
 
     store = load_events(path=path)
     events = store.setdefault("events", [])
-    matched_id = _resolve_event_id(events, clean_id)
+    matched_id = _resolve_event_id(events, clean_id).get("id")
 
     remaining = [item for item in events if item.get("id") != matched_id]
 
@@ -116,3 +133,60 @@ def list_events(path: Path | None = None) -> list[dict]:
     return sorted(
         events, key=lambda item: (item.get("date", ""), item.get("time") or "")
     )
+
+def edit_event(
+    event_id: str,
+    *,
+    title: str | None = None,
+    event_date: str | None = None,
+    event_time: str | None = None,
+    notes: str | None = None,
+    clear_time: bool = False,
+    clear_notes: bool = False,
+    path: Path | None = None
+) -> dict:
+    if event_time is not None and clear_time:
+        raise ValueError("Cannot both specify a new time and clear the time.")
+    if notes is not None and clear_notes:
+        raise ValueError("Cannot both specify new notes and clear the notes.")
+
+    has_change = any(
+        (
+            title is not None,
+            event_date is not None,
+            event_time is not None, notes is not None,
+            clear_time,
+            clear_notes
+        )
+    )
+    if not has_change:
+        raise ValueError("No changes specified.")
+
+    validated_date = _validate_date(event_date) if event_date is not None else None
+    validated_time = _validate_time(event_time) if event_time is not None else None
+
+    if title is not None and not title.strip():
+        raise ValueError("Event title cannot be empty.")
+
+    store = load_events(path=path)
+    events = store.get("events", [])
+    target = _resolve_event_id(events, event_id)
+
+    if title is not None:
+        target["title"] = title
+    if validated_date is not None:
+        target["date"] = validated_date
+
+    if clear_time:
+        target["time"] = None
+    elif validated_time is not None:
+        target["time"] = validated_time
+
+    if clear_notes:
+        target["notes"] = None
+    elif notes is not None:
+        target["notes"] = notes
+
+    save_events(store, path=path)
+    return target
+
