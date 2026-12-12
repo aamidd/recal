@@ -1,6 +1,9 @@
-from datetime import date
+from datetime import date, time
 import calendar
 import re
+from recal.storage import load_events, save_events
+import secrets
+from pathlib import Path
 
 
 def _highlight_day(text: str, day: int) -> str:
@@ -26,3 +29,38 @@ def render_month(year: int | None = None, month: int | None = None, highlight: b
 def render_year(year: int) -> str:
     cal = calendar.TextCalendar(firstweekday=5)
     return cal.formatyear(year).rstrip()
+
+def add_event(title: str, date_str: str | None = None, time_str: str | None = None, notes: str | None = None, path: Path | None = None) -> dict:
+    clean_title = title.strip()
+    if not clean_title:
+        raise ValueError("Event title cannot be empty.")
+
+    target_date = (date.today().isoformat() if date_str is None else date.fromisoformat(date_str).isoformat())
+
+    clean_time: str | None = None
+    if time_str is not None:
+        parsed_time = time.fromisoformat(time_str)
+        clean_time = parsed_time.strftime("%H:%M")
+
+    clean_notes = notes.strip() if notes and notes.strip() else None
+
+    store = load_events(path=path)
+    events = store.setdefault("events", [])
+    existing_ids = {item.get("id") for item in events}
+
+    event_id = secrets.token_hex(3)
+    while event_id in existing_ids:
+        event_id = secrets.token_hex(3)
+
+    event = {
+        "id": event_id,
+        "title": clean_title,
+        "date": target_date,
+        "time": clean_time,
+        "notes": clean_notes
+    }
+
+    events.append(event)
+    events.sort(key=lambda item: (item.get("date", ""), item.get("time") or ""))
+    save_events(store, path=path)
+    return event
