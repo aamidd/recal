@@ -121,12 +121,18 @@ def add_event(
     return event
 
 
-def remove_events(event_ids: list[str], path: Path | None = None) -> list[dict]:
-    if not event_ids:
+def remove_events(event_ids: list[str], *, all_events: bool = False, path: Path | None = None) -> list[dict]:
+    if not event_ids and not all_events:
         raise ValueError("At least one event ID is required.")
 
     store = load_events(path=path)
     events = store.setdefault("events", [])
+
+    if all_events:
+        removed_targets = list(events)
+        store["events"] = []
+        save_events(store, path=path)
+        return removed_targets
 
     removed_targets = []
     seen_ids = set()
