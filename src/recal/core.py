@@ -113,21 +113,31 @@ def add_event(
     return event
 
 
-def remove_event(event_id: str, path: Path | None = None) -> dict:
-    clean_id = event_id.strip()
-    if not clean_id:
-        raise ValueError("Event ID cannot be empty.")
+def remove_events(event_ids: list[str], path: Path | None = None) -> list[dict]:
+    if not event_ids:
+        raise ValueError("At least one event ID is required.")
 
     store = load_events(path=path)
     events = store.setdefault("events", [])
-    matched_id = _resolve_event_id(events, clean_id).get("id")
 
-    remaining = [item for item in events if item.get("id") != matched_id]
+    removed_targets = []
+    seen_ids = set()
 
-    removed = next(item for item in events if item.get("id") == matched_id)
+    for raw_id in event_ids:
+        clean_id = raw_id.strip()
+        if not clean_id:
+            raise ValueError("Event ID cannot be empty.")
+
+        target = _resolve_event_id(events, clean_id)
+        target_id = target["id"]
+        if target_id not in seen_ids:
+            seen_ids.add(target_id)
+            removed_targets.append(target)
+
+    remaining = [item for item in events if item.get("id") not in seen_ids]
     store["events"] = remaining
     save_events(store, path=path)
-    return removed
+    return removed_targets
 
 
 def list_events(path: Path | None = None) -> list[dict]:

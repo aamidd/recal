@@ -1,5 +1,5 @@
 import argparse
-from recal.core import render_month, render_year, add_event, remove_event, list_events, edit_event
+from recal.core import render_month, render_year, add_event, remove_events, list_events, edit_event
 from datetime import date
 
 
@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # rm
     rm_parser = subparsers.add_parser("rm", help="remove an event from the agenda")
-    rm_parser.add_argument("id", help="event ID to remove")
+    rm_parser.add_argument("id", nargs="+", help="event ID to remove")
 
     # ls
     ls_parser = subparsers.add_parser("ls", aliases=["list"], help="list the events in the agenda")
@@ -83,13 +83,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Added [{event['id']}] {event['date']} {event['title']}")
     elif args.command == "rm":
         try:
-            event = remove_event(event_id=args.id)
-        except ValueError as exc:
-            parser.error(str(exc))
-        except KeyError as exc:
+            removed_events = remove_events(event_ids=args.id)
+        except (KeyError, ValueError) as exc:
             parser.error(str(exc))
 
-        print(f"Removed [{event['id']}] {event['title']}")
+        for event in removed_events:
+            print(f"Removed [{event['id']}] {event['title']}")
     elif args.command in ("ls", "list"):
         events = list_events()
         if not events:
