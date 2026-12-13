@@ -38,7 +38,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     # rm
     rm_parser = subparsers.add_parser("rm", help="remove an event from the agenda")
-    rm_parser.add_argument("id", nargs="+", help="event ID to remove")
+    rm_parser.add_argument("id", nargs="*", help="event ID(s) to remove")
+    rm_parser.add_argument("-a", "--all", action="store_true", help="remove all events from the agenda")
 
     # ls
     ls_parser = subparsers.add_parser("ls", aliases=["list"], help="list the events in the agenda")
@@ -83,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Added [{event['id']}] {event['date']} {event['title']}")
     elif args.command == "rm":
         try:
-            removed_events = remove_events(event_ids=args.id)
+            removed_events = remove_events(event_ids=args.id, all_events=args.all)
         except (KeyError, ValueError) as exc:
             parser.error(str(exc))
 
