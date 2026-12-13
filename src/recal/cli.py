@@ -41,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     rm_parser.add_argument("id", help="event ID to remove")
 
     # ls
-    ls_parser = subparsers.add_parser("ls", help="list the events in the agenda")
+    ls_parser = subparsers.add_parser("ls", aliases=["list"], help="list the events in the agenda")
 
     # edit
     edit_parser = subparsers.add_parser("edit", help="edit an existing event")
@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(exc))
 
         print(f"Removed [{event['id']}] {event['title']}")
-    elif args.command == "ls":
+    elif args.command in ("ls", "list"):
         events = list_events()
         if not events:
             print("No events scheduled.")
