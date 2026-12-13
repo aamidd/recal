@@ -14,12 +14,25 @@ def _validate_date(value: str) -> str:
     return parsed.isoformat()
 
 def _validate_time(value: str) -> str:
+    clean = value.strip()
+    parts = clean.split(":")
+    if len(parts) != 2:
+        raise ValueError(f"Invalid time '{value}'. Expected HH:MM.")
+
+    hour_part, minute_part = parts
+    if not (1 <= len(hour_part) <= 2 and hour_part.isdigit()):
+        raise ValueError(f"Invalid hour in '{value}'. Expected 1 or 2 digits.")
+    if not (len(minute_part) == 2 and minute_part.isdigit()):
+        raise ValueError(f"Invalid minutes in '{value}'. Expected 2 digits.")
+
+    normalized = f"{hour_part.zfill(2)}:{minute_part}"
     try:
-        parsed = time.fromisoformat(value)
+        parsed = time.fromisoformat(normalized)
     except ValueError as exc:
         raise ValueError(f"Invalid time '{value}'; expected HH:MM.") from exc
-    if len(value) != 5 or value[2] != ":":
+    if len(normalized) != 5 or normalized[2] != ":":
         raise ValueError(f"Invalid time '{value}'; expected HH:MM.")
+
     return parsed.strftime("%H:%M")
 
 def _resolve_event_id(events: list[dict], prefix: str) -> dict:
@@ -77,7 +90,7 @@ def add_event(
 
     clean_time: str | None = None
     if time_str is not None:
-        parsed_time = time.fromisoformat(time_str)
+        parsed_time = time.fromisoformat(_validate_time(time_str))
         clean_time = parsed_time.strftime("%H:%M")
 
     if date_str is not None and date_str.lower() == "tomorrow" or date_str == "t":
