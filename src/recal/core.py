@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, time, timedelta
 import calendar
 import re
 from recal.storage import load_events, save_events
@@ -75,11 +75,14 @@ def add_event(
     if not clean_title:
         raise ValueError("Event title cannot be empty.")
 
-    target_date = (
-        date.today().isoformat()
-        if date_str is None
-        else date.fromisoformat(date_str).isoformat()
-    )
+    if date_str.lower() == "tommorow":
+        target_date = (date.today() + timedelta(days=1)).isoformat()
+    else:
+        target_date = (
+            date.today().isoformat()
+            if date_str is None
+            else date.fromisoformat(date_str).isoformat()
+        )
 
     clean_time: str | None = None
     if time_str is not None:
