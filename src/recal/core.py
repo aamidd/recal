@@ -75,7 +75,7 @@ def add_event(
     if not clean_title:
         raise ValueError("Event title cannot be empty.")
 
-    if date_str.lower() == "tomorrow" or date_str == "t":
+    if date_str is not None and date_str.lower() == "tomorrow" or date_str == "t":
         target_date = (date.today() + timedelta(days=1)).isoformat()
     else:
         target_date = (
