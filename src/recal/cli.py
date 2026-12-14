@@ -1,8 +1,10 @@
 import argparse
 from recal.core import render_month, render_year, add_event, remove_events, list_events, edit_event
-from recal.logs import add_log
-from datetime import date
+from recal.logs import add_log, list_logs
+from datetime import date, datetime
 import sys
+import shutil
+import textwrap
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -59,6 +61,9 @@ def build_parser() -> argparse.ArgumentParser:
     # log
     log_parser = subparsers.add_parser("log", help="add log")
     log_parser.add_argument("log_text", nargs="*", help="the log text")
+
+    # logs
+    logs_parser = subparsers.add_parser("logs", help="list the logs")
 
     return parser
 
@@ -150,6 +155,27 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(exc))
 
         print(f"Added log {entry["id"]}")
+    elif args.command == "logs":
+        logs = list_logs()
+        if not logs:
+            print("No logs recoreded.")
+            return 0
+        cols = shutil.get_terminal_size().columns
+        indent = "... "
+
+        for entry in logs:
+            ts = datetime.fromtimestamp(int(entry["time"])).strftime("%Y-%m-%d at %H:%M")
+            print(f"[{entry["id"]}] {ts}")
+            for line in entry["log"].splitlines():
+                print(
+                    textwrap.fill(
+                        line,
+                        width=cols,
+                        initial_indent=indent,
+                        subsequent_indent=indent
+                    )
+                )
+            print()
 
     return 0
 
