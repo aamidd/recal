@@ -1,6 +1,6 @@
 # recal
 
-Display a calendar and manage personal events in the terminal.
+Display a calendar and manage personal events and logs in the terminal.
 
 > **Status:** Early development.
 
