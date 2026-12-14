@@ -1,5 +1,6 @@
 import argparse
 from recal.core import render_month, render_year, add_event, remove_events, list_events, edit_event
+from recal.logs import add_log
 from datetime import date
 
 
@@ -53,6 +54,10 @@ def build_parser() -> argparse.ArgumentParser:
     edit_parser.add_argument("-n", "--notes", help="new notes")
     edit_parser.add_argument("--clear-time", action="store_true", help="remove the scheduled time")
     edit_parser.add_argument("--clear-notes", action="store_true", help="remove event notes")
+
+    # log
+    log_parser = subparsers.add_parser("log", help="add log")
+    log_parser.add_argument("log_text", help="the log text")
 
     return parser
 
@@ -117,6 +122,13 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(exc))
 
         print(f"Updated [{event['id']}] {event['title']}")
+    elif args.command == "log":
+        try:
+            log = add_log(log=args.log_text)
+        except ValueError as exc:
+            parser.error(str(exc))
+
+        print(f"Added log {log["id"]}")
 
     return 0
 
