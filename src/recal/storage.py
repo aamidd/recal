@@ -46,7 +46,7 @@ def save_events(data: dict, path: Path | None = None) -> None:
 def load_logs(path: Path | None = None) -> dict:
     target = path or get_logs_path()
     if not target.exists():
-        return {"versin": 1, "logs": []}
+        return {"version": 1, "logs": []}
 
     with target.open("r", encoding="utf-8") as f:
         return json.load(f)
@@ -54,7 +54,7 @@ def load_logs(path: Path | None = None) -> dict:
 
 def save_logs(data: dict, path: Path | None = None) -> None:
     target = path or get_logs_path()
-    target.parent.mkdif(parents=True, exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = target.with_suffix(".tmp")
 
     with tmp_path.open("w", encoding="utf-8") as f:
