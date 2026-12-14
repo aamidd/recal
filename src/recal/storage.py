@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 
-def get_data_path() -> Path:
+def get_events_path() -> Path:
     xdg_data_home = os.environ.get("XDG_DATA_HOME")
     base_dir = (
         Path(xdg_data_home).expanduser()
@@ -14,7 +14,7 @@ def get_data_path() -> Path:
 
 
 def load_events(path: Path | None = None) -> dict:
-    target = path or get_data_path()
+    target = path or get_events_path()
     if not target.exists():
         return {"version": 1, "events": []}
     with target.open("r", encoding="utf-8") as f:
@@ -22,7 +22,7 @@ def load_events(path: Path | None = None) -> dict:
 
 
 def save_events(data: dict, path: Path | None = None) -> None:
-    target = path or get_data_path()
+    target = path or get_events_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = target.with_suffix(".tmp")
     with tmp_path.open("w", encoding="utf-8") as f:
