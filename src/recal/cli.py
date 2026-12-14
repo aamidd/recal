@@ -31,12 +31,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     # add
     add_parser = subparsers.add_parser("add", help="add an event to the agenda")
-    add_parser.add_argument("title", help="event title")
+    add_parser.add_argument("title", nargs="*", help="event title")
     add_parser.add_argument(
         "-d", "--date", help="date in YYYY-MM-DD format (default: today)"
     )
     add_parser.add_argument("-t", "--time", help="time in HH:MM format (optional)")
-    add_parser.add_argument("-n", "--notes", help="optional notes")
+    add_parser.add_argument("-n", "--notes", nargs="*", help="optional notes")
 
     # rm
     rm_parser = subparsers.add_parser("rm", help="remove an event from the agenda")
@@ -49,16 +49,16 @@ def build_parser() -> argparse.ArgumentParser:
     # edit
     edit_parser = subparsers.add_parser("edit", help="edit an existing event")
     edit_parser.add_argument("id", help="event ID or unique prefix")
-    edit_parser.add_argument("--title", help="new event title")
+    edit_parser.add_argument("--title", nargs="*", help="new event title")
     edit_parser.add_argument("-d", "--date", help="new event date (YYYY-MM-DD)")
     edit_parser.add_argument("-t", "--time", help="new event time (HH:MM)")
-    edit_parser.add_argument("-n", "--notes", help="new notes")
+    edit_parser.add_argument("-n", "--notes", nargs="*", help="new notes")
     edit_parser.add_argument("--clear-time", action="store_true", help="remove the scheduled time")
     edit_parser.add_argument("--clear-notes", action="store_true", help="remove event notes")
 
     # log
     log_parser = subparsers.add_parser("log", help="add log")
-    log_parser.add_argument("log_text", nargs="?", help="the log text")
+    log_parser.add_argument("log_text", nargs="*", help="the log text")
 
     return parser
 
@@ -79,11 +79,15 @@ def main(argv: list[str] | None = None) -> int:
         print(output)
     elif args.command == "add":
         try:
+            title = " ".join(args.title)
+            notes = None
+            if args.notes:
+                notes = " ".join(args.notes)
             event = add_event(
-                title=args.title,
+                title=title,
                 date_str=args.date,
                 time_str=args.time,
-                notes=args.notes,
+                notes=notes,
             )
         except ValueError as exc:
             parser.error(str(exc))
@@ -110,12 +114,18 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
     elif args.command == "edit":
         try:
+            title = None
+            if args.title:
+                title = " ".join(args.title)
+            notes = None
+            if args.notes:
+                notes = " ".join(args.notes)
             event = edit_event(
                 event_id=args.id,
-                title=args.title,
+                title=title,
                 event_date=args.date,
                 event_time=args.time,
-                notes=args.notes,
+                notes=notes,
                 clear_time=args.clear_time,
                 clear_notes=args.clear_notes
             )
@@ -125,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Updated [{event['id']}] {event['title']}")
     elif args.command == "log":
         if args.log_text:
-            raw_text = args.log_text
+            raw_text = " ".join(args.log_text)
         elif not sys.stdin.isatty():
             raw_text = sys.stdin.read()
         else:
