@@ -29,3 +29,10 @@ def add_log(log: str, path: Path | None = None):
     logs.sort(key=lambda item: item.get("time"))
     save_logs(store, path=path)
     return log_entry
+
+
+def list_logs(path: Path | None = None) -> list[dict]:
+    store = load_logs(path=path)
+    logs = store.get("logs", [])
+    return sorted(logs, key=lambda item: item.get("time"))
+
