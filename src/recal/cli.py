@@ -1,6 +1,6 @@
 import argparse
 from recal.core import render_month, render_year, add_event, remove_events, list_events, edit_event
-from recal.logs import add_log, list_logs
+from recal.logs import add_log, list_logs, remove_logs
 from datetime import date, datetime
 import sys
 import shutil
@@ -64,6 +64,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     # logs
     logs_parser = subparsers.add_parser("logs", help="list the logs")
+
+    # rmlog
+    rmlog_parser = subparsers.add_parser("rmlog", help="remove logs from the recorded logs")
+    rmlog_parser.add_argument("id", nargs="*", help="log ID(s) to remove")
 
     return parser
 
@@ -176,6 +180,14 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 )
             print()
+    elif args.command == "rmlog":
+        try:
+            removed_logs = remove_logs(log_ids=args.id)
+        except (KeyError, ValueError) as exc:
+            parser.error(str(exc))
+
+        for log in removed_logs:
+            print(f"Removed [{log['id']}]")
 
     return 0
 
