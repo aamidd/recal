@@ -45,3 +45,27 @@ def list_logs(path: Path | None = None) -> list[dict]:
     logs = store.get("logs", [])
     return sorted(logs, key=lambda item: item.get("time"))
 
+def remove_logs(log_ids: str, path: Path | None = None) -> list[dict]:
+    store = load_logs(path=path)
+    logs = store.setdefault("logs", [])
+
+    removed_targets = []
+    seen_ids = set()
+
+    for raw_id in log_ids:
+        clean_id = raw_id.strip()
+        if not clean_id:
+            raise ValueError("Log ID cannot be empty.")
+
+        target = _resolve_log_id(logs, clean_id)
+        target_id = target["id"]
+        if target_id not in seen_ids:
+            seen_ids.add(target_id)
+            removed_targets.append(target)
+
+    remaining = [item for item in logs if item.get("id") not in seen_ids]
+    store["logs"] = remaining
+    save_logs(store, path=path)
+    return removed_targets
+
+
