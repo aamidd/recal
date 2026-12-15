@@ -4,6 +4,15 @@ from recal.storage import save_logs, load_logs
 import secrets
 
 
+def _resolve_log_id(logs: list[dict], prefix: str) -> dict:
+    matches = [log for log in logs if log["id"].startswith(prefix)]
+
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        raise KeyError(f"No log found matching ID '{prefix}'")
+    raise ValueError(f"Ambigous ID '{prefix}'; matches: {', '.join(matches)}")
+
 def add_log(log: str, path: Path | None = None):
     clean_log = log.strip()
     if not clean_log:
