@@ -64,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # logs
     logs_parser = subparsers.add_parser("logs", help="list the logs")
+    logs_parser.add_argument("-s", dest="include_seconds", action="store_true", default=False, help="Shows the seconds in the timestamps")
 
     # rmlog
     rmlog_parser = subparsers.add_parser("rmlog", help="remove logs from the recorded logs")
@@ -173,7 +174,10 @@ def main(argv: list[str] | None = None) -> int:
         indent = "... "
 
         for entry in logs:
-            ts = datetime.fromtimestamp(int(entry["time"])).strftime("%Y-%m-%d at %H:%M")
+            if args.include_seconds:
+                ts = datetime.fromtimestamp(int(entry["time"])).strftime("%Y-%m-%d at %H:%M:%S")
+            else:
+                ts = datetime.fromtimestamp(int(entry["time"])).strftime("%Y-%m-%d at %H:%M")
             print(f"[{entry["id"]}] {ts}")
             for line in entry["log"].splitlines():
                 print(
