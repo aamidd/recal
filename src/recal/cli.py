@@ -13,7 +13,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="recal - display a calendar and manage events in the terminal",
     )
 
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers = parser.add_subparsers(dest="command", required=False)
 
     # cal
     cal_parser = subparsers.add_parser(
@@ -76,7 +76,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.command == "cal":
+    command = args.command
+
+    if not command:
+        print(render_month())
+
+    if command == "cal":
         if args.year is True:
             output = render_year(date.today().year)
         elif args.year is not None and args.month is None:
@@ -86,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
                 year=args.year, month=args.month, highlight=args.highlight
             )
         print(output)
-    elif args.command == "add":
+    elif command == "add":
         try:
             title = " ".join(args.title)
             notes = None
@@ -101,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as exc:
             parser.error(str(exc))
         print(f"Added [{event['id']}] {event['date']} {event['title']}")
-    elif args.command == "rm":
+    elif command == "rm":
         try:
             removed_events = remove_events(event_ids=args.id, all_events=args.all)
         except (KeyError, ValueError) as exc:
@@ -109,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
 
         for event in removed_events:
             print(f"Removed [{event['id']}] {event['title']}")
-    elif args.command in ("ls", "list"):
+    elif command in ("ls", "list"):
         events = list_events()
         if not events:
             print("No events scheduled.")
@@ -121,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
                 line += f" - {event['notes']}"
 
             print(line)
-    elif args.command == "edit":
+    elif command == "edit":
         try:
             title = None
             if args.title:
@@ -142,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(exc))
 
         print(f"Updated [{event['id']}] {event['title']}")
-    elif args.command == "log":
+    elif command == "log":
         if args.log_text:
             raw_text = " ".join(args.log_text)
         elif not sys.stdin.isatty():
@@ -159,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(str(exc))
 
         print(f"Added log {entry["id"]}")
-    elif args.command == "logs":
+    elif command == "logs":
         logs = list_logs()
         if not logs:
             print("No logs recoreded.")
@@ -180,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 )
             print()
-    elif args.command == "rmlog":
+    elif command == "rmlog":
         try:
             removed_logs = remove_logs(log_ids=args.id)
         except (KeyError, ValueError) as exc:
