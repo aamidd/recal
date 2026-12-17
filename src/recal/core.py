@@ -14,6 +14,14 @@ def _validate_date(value: str) -> str:
     return parsed.isoformat()
 
 def _validate_time(value: str) -> str:
+    if value.isdigit():
+        normalized = f"{value}:00"
+        try:
+            parsed = time.fromisoformat(normalized)
+        except ValueError as exc:
+            raise ValueError(f"Invalid time '{value}'.")
+        return parsed.strftime("%H:%M")
+
     clean = value.strip()
     parts = clean.split(":")
     if len(parts) != 2:
