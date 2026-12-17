@@ -15,7 +15,7 @@ def _validate_date(value: str) -> str:
 
 def _validate_time(value: str) -> str:
     if value.isdigit():
-        normalized = f"{value}:00"
+        normalized = f"{value.zfill(2)}:00"
         try:
             parsed = time.fromisoformat(normalized)
         except ValueError as exc:
