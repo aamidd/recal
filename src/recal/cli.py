@@ -15,10 +15,14 @@ def format_events_tree(events: list[dict]) -> str:
     )
 
     blocks = []
+    today_str = date.today().isoformat()
     for day, group in groupby(sorted_events, key=lambda event: event["date"]):
         day_events = list(group)
         weekday = date.fromisoformat(day).strftime("%a")
-        lines = [f"{day} ({weekday})"]
+        if today_str == day:
+            lines = [f"* {day} ({weekday})"]
+        else:
+            lines = [f"{day} ({weekday})"]
 
         for idx, event in enumerate(day_events):
             is_last = idx == len(day_events) - 1
