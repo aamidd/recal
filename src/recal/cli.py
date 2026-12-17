@@ -5,7 +5,33 @@ from datetime import date, datetime
 import sys
 import shutil
 import textwrap
+from itertools import groupby
 
+
+def format_events_tree(events: list[dict]) -> str:
+    sorted_events = sorted(
+        events,
+        key=lambda event: (event["date"], event.get("time") or "", event["title"].lower())
+    )
+
+    blocks = []
+    for day, group in groupby(sorted_events, key=lambda event: event["date"]):
+        day_events = list(group)
+        weekday = date.fromisoformat(day).strftime("%a")
+        lines = [f"{day} ({weekday})"]
+
+        for idx, event in enumerate(day_events):
+            is_last = idx == len(day_events) - 1
+            connector = "└── " if is_last else "├── "
+
+            time_part = f"{event['time']}  " if event.get("time") else "  -    "
+            note_part = f" - {event['notes']}" if event.get("notes") else ""
+            id_part = f" [{event['id']}]"
+            lines.append(f"{connector}{time_part}{event['title']}{note_part}{id_part}")
+
+        blocks.append("\n".join(lines))
+
+    return "\n\n".join(blocks)
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -120,13 +146,14 @@ def main(argv: list[str] | None = None) -> int:
         if not events:
             print("No events scheduled.")
             return 0
-        for event in events:
-            time_col = event.get("time") or "--:--"
-            line = f"[{event['id']}]  {event['date']}  {time_col}  {event['title']}"
-            if event.get("notes"):
-                line += f" - {event['notes']}"
-
-            print(line)
+        print(format_events_tree(events))
+#        for event in events:
+#            time_col = event.get("time") or "--:--"
+#            line = f"[{event['id']}]  {event['date']}  {time_col}  {event['title']}"
+#            if event.get("notes"):
+#                line += f" - {event['notes']}"
+#
+#            print(line)
     elif command == "edit":
         try:
             title = None
