@@ -22,12 +22,12 @@ def format_events_tree(events: list[dict]) -> str:
 
         for idx, event in enumerate(day_events):
             is_last = idx == len(day_events) - 1
-            connector = "└── " if is_last else "├── "
+            connector = "└─" if is_last else "├─"
 
             time_part = f"{event['time']}  " if event.get("time") else "  -    "
             note_part = f" - {event['notes']}" if event.get("notes") else ""
-            id_part = f" [{event['id']}]"
-            lines.append(f"{connector}{time_part}{event['title']}{note_part}{id_part}")
+            id_part = f"[{event['id']}]─ "
+            lines.append(f"{connector}{id_part}{time_part}{event['title']}{note_part}")
 
         blocks.append("\n".join(lines))
 
