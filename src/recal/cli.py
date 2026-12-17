@@ -73,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # ls
     ls_parser = subparsers.add_parser("ls", aliases=["list"], help="list the events in the agenda")
+    ls_parser.add_argument("--oneline", action="store_true", help="list the events in one line format")
 
     # edit
     edit_parser = subparsers.add_parser("edit", help="edit an existing event")
@@ -143,17 +144,19 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Removed [{event['id']}] {event['title']}")
     elif command in ("ls", "list"):
         events = list_events()
-        if not events:
-            print("No events scheduled.")
-            return 0
-        print(format_events_tree(events))
-#        for event in events:
-#            time_col = event.get("time") or "--:--"
-#            line = f"[{event['id']}]  {event['date']}  {time_col}  {event['title']}"
-#            if event.get("notes"):
-#                line += f" - {event['notes']}"
-#
-#            print(line)
+        if not args.oneline:
+            if not events:
+                print("No events scheduled.")
+                return 0
+            print(format_events_tree(events))
+        else:
+            for event in events:
+                time_col = event.get("time") or "--:--"
+                line = f"[{event['id']}]  {event['date']}  {time_col}  {event['title']}"
+                if event.get("notes"):
+                    line += f" - {event['notes']}"
+
+                print(line)
     elif command == "edit":
         try:
             title = None
