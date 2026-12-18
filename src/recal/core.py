@@ -241,3 +241,10 @@ def edit_event(
     save_events(store, path=path)
     return target
 
+def get_event(prefix: str, path: Path | None = None) -> dict:
+    store = load_events(path=path)
+    events = store.get("events", [])
+
+    target = _resolve_event_id(events, prefix)
+
+    return target
