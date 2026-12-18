@@ -8,6 +8,19 @@ import textwrap
 from itertools import groupby
 
 
+def format_events_oneline(events: list[dict]) -> str:
+    lines = []
+
+    for event in events:
+        time_col = event.get("time") or "--:--"
+        line = f"[{event['id']}]  {event['date']}  {time_col}  {event['title']}"
+        if event.get("notes"):
+            line += f" - {event['notes']}"
+
+        lines.append(line)
+
+    return "\n".join(lines)
+
 def format_events_tree(events: list[dict]) -> str:
     sorted_events = sorted(
         events,
@@ -148,19 +161,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Removed [{event['id']}] {event['title']}")
     elif command in ("ls", "list"):
         events = list_events()
+        if not events:
+            print("No events scheduled.")
+            return 0
         if not args.oneline:
-            if not events:
-                print("No events scheduled.")
-                return 0
             print(format_events_tree(events))
         else:
-            for event in events:
-                time_col = event.get("time") or "--:--"
-                line = f"[{event['id']}]  {event['date']}  {time_col}  {event['title']}"
-                if event.get("notes"):
-                    line += f" - {event['notes']}"
-
-                print(line)
+            print(format_events_oneline(events))
     elif command == "edit":
         try:
             title = None
