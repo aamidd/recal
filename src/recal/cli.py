@@ -256,14 +256,17 @@ def main(argv: list[str] | None = None) -> int:
         for log in removed_logs:
             print(f"Removed [{log['id']}]")
     elif command == "get":
-        event = get_event(
-            args.id,
-            event_id=args.show_id,
-            event_date=args.date,
-            event_time=args.time,
-            event_title=args.title,
-            event_notes=args.notes
-        )
+        try:
+            event = get_event(
+                args.id,
+                event_id=args.show_id,
+                event_date=args.date,
+                event_time=args.time,
+                event_title=args.title,
+                event_notes=args.notes
+            )
+        except (KeyError, ValueError) as exc:
+            parser.error(str(exc))
         print(format_events_oneline([event]))
 
     return 0
