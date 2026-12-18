@@ -103,6 +103,8 @@ def add_event(
 
     if date_str is not None and date_str.lower() == "tomorrow" or date_str == "t":
         target_date = (date.today() + timedelta(days=1)).isoformat()
+    elif date_str is not None and date_str.lower() == "today":
+        target_date = date.today().isoformat()
     elif date_str is None and time_str is not None:
         now = datetime.now().time()
         event_time = datetime.strptime(clean_time, "%H:%M").time()
