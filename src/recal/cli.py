@@ -1,5 +1,5 @@
 import argparse
-from recal.core import render_month, render_year, add_event, remove_events, list_events, edit_event
+from recal.core import render_month, render_year, add_event, remove_events, list_events, edit_event, get_event
 from recal.logs import add_log, list_logs, remove_logs
 from datetime import date, datetime
 import sys
@@ -113,6 +113,10 @@ def build_parser() -> argparse.ArgumentParser:
     # rmlog
     rmlog_parser = subparsers.add_parser("rmlog", help="remove logs from the recorded logs")
     rmlog_parser.add_argument("id", nargs="*", help="log ID(s) to remove")
+
+    # get
+    get_parser = subparsers.add_parser("get", help="get an event entry from event ID")
+    get_parser.add_argument("id", help="event ID to get")
 
     return parser
 
@@ -238,6 +242,9 @@ def main(argv: list[str] | None = None) -> int:
 
         for log in removed_logs:
             print(f"Removed [{log['id']}]")
+    elif command == "get":
+        event = get_event(args.id)
+        print(format_events_oneline([event]))
 
     return 0
 
