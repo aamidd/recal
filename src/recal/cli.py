@@ -126,7 +126,7 @@ def build_parser() -> argparse.ArgumentParser:
     rmlog_parser.add_argument("id", nargs="*", help="log ID(s) to remove")
 
     # get
-    get_parser = subparsers.add_parser("get", help="get an event entry from event ID")
+    get_parser = subparsers.add_parser("get", aliases=["show"], help="get an event entry from event ID")
     get_parser.add_argument("id", help="event ID to get")
     get_parser.add_argument("-i", "--id", dest="show_id", action="store_true", help="show the event ID")
     get_parser.add_argument("-d", "--date", action="store_true", help="show the event date")
@@ -258,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
 
         for log in removed_logs:
             print(f"Removed [{log['id']}]")
-    elif command == "get":
+    elif command in ("get", "show"):
         try:
             event = get_event(
                 args.id,
