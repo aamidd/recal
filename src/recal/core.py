@@ -241,10 +241,34 @@ def edit_event(
     save_events(store, path=path)
     return target
 
-def get_event(prefix: str, path: Path | None = None) -> dict:
+def get_event(
+    prefix: str,
+    event_id: bool = False,
+    event_date: bool = False,
+    event_time: bool = False,
+    event_title: bool = False,
+    event_notes: bool = False,
+    path: Path | None = None
+) -> dict:
     store = load_events(path=path)
     events = store.get("events", [])
 
     target = _resolve_event_id(events, prefix)
 
-    return target
+    if not any([event_id, event_date, event_time, event_title, event_notes]):
+        return target
+
+    entry = {}
+
+    if event_id:
+        entry["id"] = target["id"]
+    if event_date:
+        entry["date"] = target["date"]
+    if event_time:
+        entry["time"] = target["time"]
+    if event_title:
+        entry["title"] = target["title"]
+    if event_notes:
+        entry["notes"] = target["notes"]
+
+    return entry
