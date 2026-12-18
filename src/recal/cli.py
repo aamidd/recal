@@ -12,10 +12,18 @@ def format_events_oneline(events: list[dict]) -> str:
     lines = []
 
     for event in events:
-        time_col = event.get("time") or "--:--"
-        line = f"[{event['id']}]  {event['date']}  {time_col}  {event['title']}"
-        if event.get("notes"):
-            line += f" - {event['notes']}"
+        line = ""
+        if "id" in event:
+            line += event["id"] + "  "
+        if "date" in event:
+            line += event["date"] + "  "
+        if "time" in event:
+            line += (event["time"] or "--:--") + "  "
+        if "title" in event:
+            line += event["title"]
+        if "notes" in event:
+            if event.get("notes"):
+                line += f" - {event['notes']}"
 
         lines.append(line)
 
