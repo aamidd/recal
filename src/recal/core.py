@@ -44,7 +44,7 @@ def _validate_time(value: str) -> str:
     return parsed.strftime("%H:%M")
 
 def _resolve_event_id(events: list[dict], prefix: str) -> dict:
-    matches = [event for event in events if event["id"].startswith(prefix)]
+    matches = [event["id"] for event in events if event["id"].startswith(prefix)]
 
     if len(matches) == 1:
         return matches[0]
