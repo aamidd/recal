@@ -125,6 +125,11 @@ def build_parser() -> argparse.ArgumentParser:
     # get
     get_parser = subparsers.add_parser("get", help="get an event entry from event ID")
     get_parser.add_argument("id", help="event ID to get")
+    get_parser.add_argument("-i", "--id", dest="show_id", action="store_true", help="show the event ID")
+    get_parser.add_argument("-d", "--date", action="store_true", help="show the event date")
+    get_parser.add_argument("-t", "--time", action="store_true", help="show the event time")
+    get_parser.add_argument("--title", action="store_true", help="show the event title")
+    get_parser.add_argument("-n", "--notes", action="store_true", help="show the event notes")
 
     return parser
 
@@ -251,7 +256,14 @@ def main(argv: list[str] | None = None) -> int:
         for log in removed_logs:
             print(f"Removed [{log['id']}]")
     elif command == "get":
-        event = get_event(args.id)
+        event = get_event(
+            args.id,
+            event_id=args.show_id,
+            event_date=args.date,
+            event_time=args.time,
+            event_title=args.title,
+            event_notes=args.notes
+        )
         print(format_events_oneline([event]))
 
     return 0
