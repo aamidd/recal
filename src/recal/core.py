@@ -44,13 +44,14 @@ def _validate_time(value: str) -> str:
     return parsed.strftime("%H:%M")
 
 def _resolve_event_id(events: list[dict], prefix: str) -> dict:
-    matches = [event["id"] for event in events if event["id"].startswith(prefix)]
+    matches = [event for event in events if event["id"].startswith(prefix)]
 
     if len(matches) == 1:
         return matches[0]
     if not matches:
         raise KeyError(f"No event found matching ID '{prefix}'")
-    raise ValueError(f"Ambigous ID '{prefix}'; matches: {', '.join(matches)}")
+    matched_ids = ", ".join(event.get("id") for event in matches)
+    raise ValueError(f"Ambigous ID '{prefix}'; matches: {matched_ids}")
 
 def _highlight_day(text: str, day: int) -> str:
     day_str = str(day)
