@@ -23,7 +23,10 @@ def format_events_oneline(events: list[dict]) -> str:
             line += event["title"]
         if "notes" in event:
             if event.get("notes"):
-                line += f" - {event['notes']}"
+                if line:
+                    line += f" - {event['notes']}"
+                else:
+                    line = event["notes"]
 
         lines.append(line)
 
