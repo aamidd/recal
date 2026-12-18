@@ -255,7 +255,8 @@ def get_event(
 
     target = _resolve_event_id(events, prefix)
 
-    if not any([event_id, event_date, event_time, event_title, event_notes]):
+    flags = [event_id, event_date, event_time, event_title, event_notes]
+    if not any(flags) or all(flags):
         return target
 
     entry = {}
