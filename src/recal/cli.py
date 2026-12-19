@@ -37,9 +37,14 @@ def page_output(text: str) -> None:
         print(text)
 
 def format_events_oneline(events: list[dict]) -> str:
+    sorted_events = sorted(
+        events,
+        key=lambda event: (event["date"], event.get("time") or "", event["title"].lower()),
+        reverse=True
+    )
     lines = []
 
-    for event in events:
+    for event in sorted_events:
         line = ""
         if "id" in event:
             line += event["id"] + "  "
@@ -63,7 +68,8 @@ def format_events_oneline(events: list[dict]) -> str:
 def format_events_tree(events: list[dict]) -> str:
     sorted_events = sorted(
         events,
-        key=lambda event: (event["date"], event.get("time") or "", event["title"].lower())
+        key=lambda event: (event["date"], event.get("time") or "", event["title"].lower()),
+        reverse=True
     )
 
     blocks = []
@@ -213,9 +219,9 @@ def main(argv: list[str] | None = None) -> int:
             print("No events scheduled.")
             return 0
         if not args.oneline:
-            print(format_events_tree(events))
+            page_output(format_events_tree(events))
         else:
-            print(format_events_oneline(events))
+            page_output(format_events_oneline(events))
     elif command == "edit":
         try:
             title = None
