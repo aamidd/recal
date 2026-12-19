@@ -39,7 +39,7 @@ def page_output(text: str) -> None:
 def format_events_oneline(events: list[dict]) -> str:
     sorted_events = sorted(
         events,
-        key=lambda event: (event["date"], event.get("time") or "", event["title"].lower()),
+        key=lambda event: (event.get("date") or "", event.get("time") or "", (event.get("title") or "").lower()),
         reverse=True
     )
     lines = []
