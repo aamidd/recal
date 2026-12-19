@@ -39,8 +39,7 @@ def page_output(text: str) -> None:
 def format_events_oneline(events: list[dict]) -> str:
     sorted_events = sorted(
         events,
-        key=lambda event: (event.get("date") or "", event.get("time") or "", (event.get("title") or "").lower()),
-        reverse=True
+        key=lambda event: (-int(event.get("date").replace("-", "")) or "", event.get("time") or "", (event.get("title") or "").lower()),
     )
     lines = []
 
@@ -68,8 +67,7 @@ def format_events_oneline(events: list[dict]) -> str:
 def format_events_tree(events: list[dict]) -> str:
     sorted_events = sorted(
         events,
-        key=lambda event: (event["date"], event.get("time") or "", event["title"].lower()),
-        reverse=True
+        key=lambda event: (-int(event["date"].replace("-", "")), event.get("time") or "", event["title"].lower()),
     )
 
     blocks = []
