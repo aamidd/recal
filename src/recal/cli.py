@@ -263,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         indent = "... "
 
         lines = []
-        for entry in logs:
+        for entry in logs[::-1]:
             log_entry = []
             if args.include_seconds:
                 ts = datetime.fromtimestamp(int(entry["time"])).strftime("%Y-%m-%d at %H:%M:%S")
