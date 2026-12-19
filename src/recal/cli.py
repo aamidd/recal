@@ -138,7 +138,7 @@ def build_parser() -> argparse.ArgumentParser:
     # edit
     edit_parser = subparsers.add_parser("edit", help="edit an existing event")
     edit_parser.add_argument("id", help="event ID or unique prefix")
-    edit_parser.add_argument("--title", nargs="*", help="new event title")
+    edit_parser.add_argument("-T", "--title", nargs="*", help="new event title")
     edit_parser.add_argument("-d", "--date", help="new event date (YYYY-MM-DD)")
     edit_parser.add_argument("-t", "--time", help="new event time (HH:MM)")
     edit_parser.add_argument("-n", "--notes", nargs="*", help="new notes")
@@ -163,7 +163,7 @@ def build_parser() -> argparse.ArgumentParser:
     get_parser.add_argument("-i", "--id", dest="show_id", action="store_true", help="show the event ID")
     get_parser.add_argument("-d", "--date", action="store_true", help="show the event date")
     get_parser.add_argument("-t", "--time", action="store_true", help="show the event time")
-    get_parser.add_argument("--title", action="store_true", help="show the event title")
+    get_parser.add_argument("-T", "--title", action="store_true", help="show the event title")
     get_parser.add_argument("-n", "--notes", action="store_true", help="show the event notes")
 
     return parser
