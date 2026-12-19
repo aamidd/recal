@@ -6,7 +6,35 @@ import sys
 import shutil
 import textwrap
 from itertools import groupby
+import subprocess
+import os
 
+
+def page_output(text: str) -> None:
+    if not sys.stdout.isatty():
+        print(text)
+        return
+
+    pager_cmd = os.environ.get("PAGER") or shutil.which("less") or shutil.which("more")
+    if not pager_cmd:
+        print(text)
+        return
+
+    args = pager_cmd.split()
+    if os.path.basename(args[0]) == "less" and "-R" not in args[1:] and "-r" not in args[1:]:
+        args.append("-R")
+
+    try:
+        proc = subprocess.run(
+            args,
+            input=text,
+            text=True,
+            check=False
+        )
+        if proc.returncode != 0:
+            print(text)
+    except OSError:
+        print(text)
 
 def format_events_oneline(events: list[dict]) -> str:
     lines = []
@@ -234,14 +262,16 @@ def main(argv: list[str] | None = None) -> int:
         cols = shutil.get_terminal_size().columns
         indent = "... "
 
+        lines = []
         for entry in logs:
+            log_entry = []
             if args.include_seconds:
                 ts = datetime.fromtimestamp(int(entry["time"])).strftime("%Y-%m-%d at %H:%M:%S")
             else:
                 ts = datetime.fromtimestamp(int(entry["time"])).strftime("%Y-%m-%d at %H:%M")
-            print(f"[{entry["id"]}] {ts}")
+            log_entry.append(f"[{entry["id"]}] {ts}")
             for line in entry["log"].splitlines():
-                print(
+                log_entry.append(
                     textwrap.fill(
                         line,
                         width=cols,
@@ -249,7 +279,10 @@ def main(argv: list[str] | None = None) -> int:
                         subsequent_indent=indent
                     )
                 )
-            print()
+
+            lines.append("\n".join(log_entry))
+
+        page_output("\n\n".join(lines))
     elif command == "rmlog":
         try:
             removed_logs = remove_logs(log_ids=args.id)
