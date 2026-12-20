@@ -76,7 +76,7 @@ def format_events_tree(events: list[dict]) -> str:
         day_events = list(group)
         weekday = date.fromisoformat(day).strftime("%a")
         if today_str == day:
-            lines = [f"* {day} ({weekday})"]
+            lines = [f"> {day} ({weekday})"]
         else:
             lines = [f"{day} ({weekday})"]
 
