@@ -10,8 +10,8 @@ import subprocess
 import os
 
 
-def page_output(text: str) -> None:
-    if not sys.stdout.isatty():
+def emit_output(text: str, pager: bool = True) -> None:
+    if not sys.stdout.isatty() or not pager:
         print(text)
         return
 
@@ -101,6 +101,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command", required=False)
 
+    common_parser = argparse.ArgumentParser(add_help=False)
+    common_parser.add_argument("-P", "--no-pager", dest="pager", action="store_false", help="disable pager")
+
     # cal
     cal_parser = subparsers.add_parser(
         "cal",
@@ -132,7 +135,7 @@ def build_parser() -> argparse.ArgumentParser:
     rm_parser.add_argument("-a", "--all", action="store_true", help="remove all events from the agenda")
 
     # ls
-    ls_parser = subparsers.add_parser("ls", aliases=["list"], help="list the events in the agenda")
+    ls_parser = subparsers.add_parser("ls", aliases=["list"], parents=[common_parser], help="list the events in the agenda")
     ls_parser.add_argument("--oneline", action="store_true", help="list the events in one line format")
 
     # edit
@@ -150,7 +153,7 @@ def build_parser() -> argparse.ArgumentParser:
     log_parser.add_argument("log_text", nargs="*", help="the log text")
 
     # logs
-    logs_parser = subparsers.add_parser("logs", help="list the logs")
+    logs_parser = subparsers.add_parser("logs", parents=[common_parser], help="list the logs")
     logs_parser.add_argument("-s", dest="include_seconds", action="store_true", default=False, help="Shows the seconds in the timestamps")
 
     # rmlog
@@ -217,9 +220,9 @@ def main(argv: list[str] | None = None) -> int:
             print("No events scheduled.")
             return 0
         if not args.oneline:
-            page_output(format_events_tree(events))
+            emit_output(format_events_tree(events), pager=args.pager)
         else:
-            page_output(format_events_oneline(events))
+            emit_output(format_events_oneline(events), pager=args.pager)
     elif command == "edit":
         try:
             title = None
@@ -286,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
 
             lines.append("\n".join(log_entry))
 
-        page_output("\n\n".join(lines))
+        emit_output("\n\n".join(lines), pager=args.pager)
     elif command == "rmlog":
         try:
             removed_logs = remove_logs(log_ids=args.id)
