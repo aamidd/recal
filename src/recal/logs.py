@@ -1,6 +1,6 @@
 import time
 from pathlib import Path
-from recal.storage import save_logs, load_logs
+from recal.storage import save_logs, load_logs, all_ids
 import secrets
 
 
@@ -22,8 +22,8 @@ def add_log(log: str, path: Path | None = None):
 
     store = load_logs(path=path)
     logs = store.setdefault("logs", [])
-    existing_ids = {item.get("id") for item in logs}
 
+    existing_ids = all_ids()
     log_id = secrets.token_hex(3)
     while log_id in existing_ids:
         log_id = secrets.token_hex(3)

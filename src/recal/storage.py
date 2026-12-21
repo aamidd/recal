@@ -61,3 +61,9 @@ def save_logs(data: dict, path: Path | None = None) -> None:
         json.dump(data, f, indent=2)
         f.write("\n")
     tmp_path.replace(target)
+
+def all_ids() -> set[str]:
+    event_ids = {entry["id"] for entry in load_events() if "id" in entry}
+    log_ids = {entry["id"] for entry in load_logs() if "id" in entry}
+    
+    return event_ids.union(log_ids)

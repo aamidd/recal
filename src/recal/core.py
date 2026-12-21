@@ -1,7 +1,7 @@
 from datetime import date, time, timedelta, datetime
 import calendar
 import re
-from recal.storage import load_events, save_events
+from recal.storage import load_events, save_events, all_ids
 import secrets
 from pathlib import Path
 
@@ -125,8 +125,8 @@ def add_event(
 
     store = load_events(path=path)
     events = store.setdefault("events", [])
-    existing_ids = {item.get("id") for item in events}
 
+    existing_ids = all_ids()
     event_id = secrets.token_hex(3)
     while event_id in existing_ids:
         event_id = secrets.token_hex(3)
