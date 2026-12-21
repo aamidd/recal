@@ -62,7 +62,7 @@ def save_logs(data: dict, path: Path | None = None) -> None:
         f.write("\n")
     tmp_path.replace(target)
 
-def all_ids() -> set[str]:
+def all_ids(path: Path | None = None) -> set[str]:
     event_ids = {entry["id"] for entry in load_events() if "id" in entry}
     log_ids = {entry["id"] for entry in load_logs() if "id" in entry}
     

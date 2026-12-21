@@ -126,7 +126,7 @@ def add_event(
     store = load_events(path=path)
     events = store.setdefault("events", [])
 
-    existing_ids = all_ids()
+    existing_ids = all_ids(path)
     event_id = secrets.token_hex(3)
     while event_id in existing_ids:
         event_id = secrets.token_hex(3)

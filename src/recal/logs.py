@@ -23,7 +23,7 @@ def add_log(log: str, path: Path | None = None):
     store = load_logs(path=path)
     logs = store.setdefault("logs", [])
 
-    existing_ids = all_ids()
+    existing_ids = all_ids(path)
     log_id = secrets.token_hex(3)
     while log_id in existing_ids:
         log_id = secrets.token_hex(3)
